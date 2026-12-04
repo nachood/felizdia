@@ -1,0 +1,739 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Nuestro cariño jiji</title>
+  <style>
+    :root {
+      --ink: #3c2334;
+      --muted: #866777;
+      --pink: #ff6f9d;
+      --pink-dark: #d94e7e;
+      --peach: #ffc7b5;
+      --cream: #fff9f5;
+      --lavender: #ddd1ff;
+      --mint: #c5efd9;
+      --yellow: #ffe58f;
+      --shadow: 0 22px 60px rgba(93, 40, 75, .16);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      font-family: ui-rounded, "Arial Rounded MT Bold", system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 12% 16%, rgba(255,255,255,.8) 0 2px, transparent 3px),
+        radial-gradient(circle at 80% 18%, rgba(255,255,255,.65) 0 2px, transparent 3px),
+        linear-gradient(135deg, #ffe4ef 0%, #fff1e6 47%, #e8deff 100%);
+      background-size: 118px 118px, 160px 160px, auto;
+    }
+    button { font: inherit; }
+    .app { width: min(940px, calc(100% - 28px)); margin: 0 auto; padding: 28px 0 44px; }
+    .screen { min-height: calc(100vh - 72px); display: grid; place-items: center; }
+    .intro, .game-shell {
+      width: min(760px, 100%);
+      border: 1px solid rgba(255,255,255,.8);
+      border-radius: 34px;
+      background: rgba(255, 251, 248, .78);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+    }
+    .intro { padding: clamp(34px, 8vw, 76px) clamp(24px, 8vw, 84px); text-align: center; overflow: hidden; position: relative; }
+    .intro::before, .intro::after { content: "♥"; position: absolute; color: rgba(255,111,157,.24); font-size: 92px; transform: rotate(-18deg); }
+    .intro::before { left: -26px; top: 38px; }
+    .intro::after { right: -18px; bottom: 26px; transform: rotate(18deg); }
+    .eyebrow { color: var(--pink-dark); text-transform: uppercase; letter-spacing: .16em; font-size: .72rem; font-weight: 800; }
+    h1, h2, p { margin: 0; }
+    .intro h1 { font-size: clamp(2rem, 6vw, 4.2rem); line-height: .98; margin: 20px auto 18px; max-width: 620px; }
+    .intro p { color: var(--muted); font-size: clamp(1.05rem, 2vw, 1.35rem); line-height: 1.6; max-width: 540px; margin: 0 auto; }
+    .dots { display: flex; justify-content: center; gap: 8px; margin: 34px 0 28px; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: #e7cbd7; transition: .25s; }
+    .dot.active { width: 30px; border-radius: 12px; background: var(--pink); }
+    .primary, .secondary, .action {
+      border: 0; border-radius: 999px; padding: 14px 24px; cursor: pointer; transition: transform .18s, box-shadow .18s, background .18s;
+      font-weight: 800; color: var(--ink);
+    }
+    .primary { color: white; background: linear-gradient(135deg, var(--pink), #ee4f89); box-shadow: 0 10px 22px rgba(217,78,126,.28); }
+    .primary:hover, .action:hover, .secondary:hover { transform: translateY(-2px); }
+    .primary:active, .action:active, .secondary:active { transform: translateY(0) scale(.98); }
+    .secondary { background: rgba(255,255,255,.75); border: 1px solid rgba(217,78,126,.18); }
+    .hidden { display: none !important; }
+
+    .game-shell { padding: 22px; }
+    body.time-afternoon { background:radial-gradient(circle at 16% 15%,rgba(255,255,255,.28) 0 2px,transparent 3px),linear-gradient(135deg,#ffb27d 0%,#f58191 48%,#7567b4 100%); }
+    body.time-night { --ink:#f7f1ff; --muted:#d8d3ed; background:radial-gradient(circle at 78% 16%,rgba(255,255,255,.7) 0 1px,transparent 2px),radial-gradient(circle at 18% 22%,rgba(255,255,255,.62) 0 2px,transparent 3px),linear-gradient(135deg,#111738 0%,#20295f 52%,#493366 100%); }
+    body.time-afternoon .game-shell, body.time-afternoon .intro { background:rgba(255,245,239,.78); }
+    body.time-night .game-shell, body.time-night .intro { background:rgba(24,29,72,.82); border-color:rgba(255,255,255,.16); box-shadow:0 22px 60px rgba(6,10,40,.36); }
+    body.time-night .brand-heart { background:rgba(255,164,205,.18); color:#ffb5d5; }
+    body.time-night .meter { background:rgba(24,28,69,.9); box-shadow:0 8px 18px rgba(5,9,36,.26); }
+    body.time-night .action { background:rgba(52,58,108,.78); border-color:rgba(255,255,255,.12); color:var(--ink); }
+    body.time-night .tip, body.time-night .anniversary { color:var(--muted); }
+    body.time-night .track { background:rgba(255,255,255,.15); }
+    body.time-night .love-track { background:rgba(255,255,255,.15); }
+    body.time-night .modal { background:#202653; color:var(--ink); }
+    body.time-night .modal p { color:var(--muted); }
+    body.time-night .mini-choice { background:rgba(77,76,145,.72); border-color:rgba(255,255,255,.14); color:var(--ink); }
+    body.time-night .room-notice { background:rgba(38,43,91,.94); color:#ffe7a6; box-shadow:0 7px 16px rgba(5,9,36,.28); }
+    body.time-night .room-notice::after { border-top-color:rgba(38,43,91,.94); }
+    .topbar { display:flex; align-items:center; justify-content:space-between; gap: 14px; margin-bottom: 18px; }
+    .brand { display:flex; align-items:center; gap: 10px; font-weight: 900; font-size: 1.15rem; }
+    .brand-heart { width: 36px; height: 36px; display:grid; place-items:center; border-radius: 12px; background: #ffe0eb; color: var(--pink-dark); }
+    .room-notice { position:absolute; z-index:5; right:18px; top:16px; width:min(220px,44%); padding:9px 12px; border-radius:16px; background:rgba(255,250,230,.92); color:#9b6330; text-align:center; font-size:.86rem; font-weight:900; line-height:1.18; box-shadow:0 7px 16px rgba(83,49,56,.11); opacity:0; transform:translateY(-4px) scale(.96); transition:opacity .25s,transform .25s; pointer-events:none; }
+    .room-notice::after { content:""; position:absolute; left:22px; bottom:-7px; border-left:7px solid transparent; border-right:7px solid transparent; border-top:8px solid rgba(255,250,230,.92); }
+    .room-notice.show { opacity:1; transform:translateY(0) scale(1); }
+    .anniversary { color: var(--muted); font-size: .83rem; text-align:right; }
+    .room { position: relative; overflow: hidden; min-height: 390px; border-radius: 27px; padding: 22px; background: linear-gradient(180deg, #ffdfe9 0%, #ffeedd 56%, #c9edda 56%, #a9dfc2 100%); transition:background .4s ease; }
+    .room::before { content:""; position:absolute; inset:0; opacity:.35; background: radial-gradient(circle at 15% 18%, white 0 3px, transparent 4px), radial-gradient(circle at 85% 26%, white 0 3px, transparent 4px); background-size: 160px 110px, 220px 150px; }
+    .window { position:absolute; top:30px; left:50%; transform:translateX(-50%); width: 176px; height:110px; border: 10px solid #fff7f7; border-bottom-width: 15px; border-radius: 20px; background: linear-gradient(135deg,#bceaff,#d5f5ff); box-shadow: 0 9px 0 rgba(116,169,187,.14); }
+    .window::before { content:""; position:absolute; left:50%; top:0; width:7px; height:100%; background:#fff7f7; transform:translateX(-50%); }
+    .window::after { content:""; position:absolute; left:0; top:50%; width:100%; height:7px; background:#fff7f7; transform:translateY(-50%); }
+    .cloud { position:absolute; width: 72px; height: 25px; border-radius: 30px; background:#fff; opacity:.75; top: 45px; left: 20px; }
+    .cloud::before, .cloud::after { content:""; position:absolute; background:#fff; border-radius:50%; }
+    .cloud::before { width: 32px; height:32px; left:12px; top:-15px; }
+    .cloud::after { width: 40px; height:40px; right:10px; top:-22px; }
+    .cloud.two { top: 115px; left: auto; right: 20px; transform: scale(.7); }
+    .room.bathroom-active { background: linear-gradient(180deg, #cceeff 0%, #eafaff 56%, #b4e4ed 56%, #8acdd6 100%); }
+    .room.bathroom-active::before { opacity:.68; background: radial-gradient(circle at 15% 18%, rgba(255,255,255,.92) 0 6px, transparent 7px), radial-gradient(circle at 78% 28%, rgba(255,255,255,.8) 0 8px, transparent 9px); background-size:90px 75px,130px 100px; }
+    .room.bathroom-active::after { content:"🧴"; position:absolute; right:25px; bottom:24px; font-size:3rem; opacity:.48; transform:rotate(-8deg); }
+    .room.bathroom-active .cloud { display:none; }
+    .room.bathroom-active .window { background:linear-gradient(135deg,#bbf3ff,#e5ffff); }
+    .room.night-mode { background:linear-gradient(180deg,#202b61 0%,#35427d 56%,#536b8b 56%,#40566f 100%); }
+    .room.night-mode::before { opacity:.9; background:radial-gradient(circle at 12% 18%,#fff 0 2px,transparent 3px),radial-gradient(circle at 76% 25%,#fff 0 2px,transparent 3px),radial-gradient(circle at 88% 12%,#fff 0 1px,transparent 2px),radial-gradient(circle at 34% 32%,#fff 0 1px,transparent 2px); background-size:95px 82px,145px 110px,110px 90px,170px 120px; }
+    .room.night-mode::after { content:"🌙"; position:absolute; right:25px; bottom:22px; font-size:3rem; opacity:.7; filter:drop-shadow(0 0 12px rgba(255,240,170,.45)); }
+    .room.night-mode .window { background:linear-gradient(135deg,#263a76,#52679e); box-shadow:0 9px 0 rgba(18,27,62,.25); }
+    .room.night-mode .window::before, .room.night-mode .window::after { opacity:.35; }
+    .room.night-mode .cloud { opacity:.12; }
+    .room.afternoon-mode { background:linear-gradient(180deg,#ffb37d 0%,#f58d8f 56%,#c5a16f 56%,#a77b6e 100%); }
+    .room.afternoon-mode::before { opacity:.38; background:radial-gradient(circle at 15% 18%,rgba(255,255,255,.9) 0 3px,transparent 4px),radial-gradient(circle at 85% 26%,rgba(255,255,255,.6) 0 3px,transparent 4px); }
+    .room.afternoon-mode::after { content:"🌇"; position:absolute; right:24px; bottom:20px; font-size:3rem; opacity:.58; filter:drop-shadow(0 0 9px rgba(255,203,111,.55)); }
+    .room.afternoon-mode .window { background:linear-gradient(135deg,#ffcfad,#f59aa9); }
+    .mood-badge { position:absolute; z-index:5; left:18px; top:16px; padding:7px 12px; border-radius:999px; background:rgba(255,255,255,.78); color:var(--ink); font-size:.78rem; font-weight:900; box-shadow:0 6px 15px rgba(55,30,65,.08); }
+    .sleep-label { position:absolute; z-index:5; left:20px; top:52px; color:#f6f1ff; font-size:.78rem; font-weight:900; text-shadow:0 2px 4px rgba(22,27,70,.35); }
+    .sleep-label:empty { display:none; }
+    .bath-scene { position:absolute; inset:0; z-index:2; pointer-events:none; }
+    .bath-scene-title { position:absolute; left:50%; top:16px; transform:translateX(-50%); padding:7px 14px; border-radius:999px; background:rgba(255,255,255,.76); color:#318b94; font-weight:900; font-size:.84rem; white-space:nowrap; }
+    .bath-scene-surface { position:absolute; inset:0; pointer-events:auto; touch-action:none; }
+    .bath-scene-surface::before { content:"🛁"; position:absolute; left:50%; bottom:18px; transform:translateX(-50%); font-size:7rem; opacity:.32; }
+    .bath-scene-dirt { position:absolute; inset:0; opacity:1; }
+    .bath-scene-dirt span { position:absolute; width:32px; height:22px; border-radius:50%; background:rgba(151,104,73,.53); filter:blur(1px); }
+    .bath-scene-dirt span:nth-child(1) { left:13%; top:31%; transform:rotate(18deg); }
+    .bath-scene-dirt span:nth-child(2) { left:30%; bottom:24%; width:42px; height:17px; }
+    .bath-scene-dirt span:nth-child(3) { right:15%; top:35%; width:25px; height:30px; }
+    .bath-scene-dirt span:nth-child(4) { right:27%; bottom:20%; width:35px; height:17px; }
+    .bath-scene-dirt span:nth-child(5) { left:23%; top:58%; width:18px; height:15px; }
+    .bath-scene-dirt span.cleaned { opacity:0; transform:scale(.12) rotate(28deg); filter:blur(5px); pointer-events:none; }
+    .bath-scene-sponge { position:absolute; z-index:4; left:43%; top:48%; width:68px; height:49px; border-radius:45% 55% 42% 52%; background:linear-gradient(135deg,#fff2a8,#f4c45b); box-shadow:inset -8px -7px 0 rgba(195,135,45,.15),0 8px 10px rgba(92,147,160,.18); transform:rotate(-12deg); pointer-events:none; transition:left .08s,top .08s; }
+    .bath-scene-sponge::before { content:"✦ • ✦"; position:absolute; color:white; font-size:1rem; left:5px; top:-23px; letter-spacing:.16em; }
+    .bath-scene-progress { position:absolute; left:22%; right:22%; bottom:13px; height:8px; border-radius:99px; overflow:hidden; background:rgba(255,255,255,.56); }
+    .bath-scene-progress-fill { height:100%; width:0; background:linear-gradient(90deg,#fff2a8,#62cfca); transition:width .18s; }
+    .bath-scene-done { position:absolute; left:50%; bottom:34px; transform:translateX(-50%); color:#2a8e86; font-size:.82rem; font-weight:900; white-space:nowrap; }
+    .bath-scene-close { position:absolute; z-index:6; right:16px; top:14px; pointer-events:auto; border:0; border-radius:999px; background:rgba(255,255,255,.72); color:#318b94; padding:8px 12px; font-weight:900; cursor:pointer; }
+    .is-bathing .pet-stage { pointer-events:none; }
+    .pet-stage { position:relative; z-index:3; min-height: 330px; display:flex; align-items:flex-end; justify-content:center; padding-top: 125px; }
+    .pet-shadow { position:absolute; bottom: 28px; width: 190px; height: 30px; border-radius:50%; background: rgba(62,100,74,.18); filter: blur(2px); }
+    .pet { position:relative; width: 180px; height: 170px; animation: bob 3.2s ease-in-out infinite; cursor:pointer; }
+    .pet-body { position:absolute; inset: 14px 4px 0; border-radius: 48% 48% 43% 43%; background: radial-gradient(circle at 35% 25%, #fff8c6 0 12%, transparent 13%), linear-gradient(135deg,#ffd56c,#f7a554); box-shadow: inset -12px -9px 0 rgba(219,123,68,.18), 0 14px 0 rgba(178,99,79,.08); transition: transform .35s, filter .35s; }
+    .pet-body::before, .pet-body::after { content:""; position:absolute; top:36px; width: 28px; height: 58px; background:#f7a554; border-radius: 50%; z-index:-1; }
+    .pet-body::before { left:-16px; transform:rotate(24deg); }
+    .pet-body::after { right:-16px; transform:rotate(-24deg); }
+    .ear { position:absolute; width: 45px; height: 45px; top:0; border-radius: 65% 30% 60% 30%; background:#ffc261; z-index:-1; }
+    .ear.left { left: 4px; transform:rotate(-25deg); }
+    .ear.right { right:4px; transform:rotate(25deg) scaleX(-1); }
+    .face { position:absolute; left:0; right:0; top: 40px; text-align:center; }
+    .eyes { display:flex; justify-content:center; gap: 53px; }
+    .eye { width: 15px; height: 22px; border-radius: 50%; background:#3c2334; position:relative; }
+    .eye::after { content:""; position:absolute; width:5px; height:6px; background:white; border-radius:50%; top:4px; left:3px; }
+    .blush { position:absolute; width: 28px; height: 13px; border-radius:50%; background: rgba(248,101,122,.35); top: 47px; }
+    .blush.left { left: 25px; } .blush.right { right:25px; }
+    .mouth { margin: 18px auto 0; width: 25px; height: 15px; border-bottom: 4px solid #3c2334; border-radius:0 0 50% 50%; }
+    .bib { position:absolute; bottom: 0; left:50%; transform:translateX(-50%); width: 70px; height: 45px; border-radius: 8px 8px 35px 35px; background:#fff6d0; border: 3px solid rgba(190,128,81,.18); color:#e58a71; display:grid; place-items:center; font-size: 1.2rem; }
+    .dirty .pet-body { filter: saturate(.82) sepia(.12); }
+    .dirty-80 .pet-body { filter: saturate(.78) sepia(.16); }
+    .dirty-60 .pet-body { filter: saturate(.64) sepia(.25); }
+    .dirty-40 .pet-body { filter: saturate(.5) sepia(.36) brightness(.94); }
+    .dirt-speckles { position:absolute; inset: 20px 13px 23px; pointer-events:none; opacity:0; transition:opacity .4s; z-index:2; }
+    .dirt-speckles span { position:absolute; width:9px; height:7px; border-radius:50%; background:#a8805c; box-shadow:0 0 0 2px rgba(123,85,65,.07); }
+    .dirt-speckles span:nth-child(1) { left:17px; top:52px; transform:rotate(-18deg); }
+    .dirt-speckles span:nth-child(2) { right:20px; top:75px; width:13px; height:8px; }
+    .dirt-speckles span:nth-child(3) { left:62px; bottom:30px; width:7px; height:10px; }
+    .dirt-speckles span:nth-child(4) { right:51px; bottom:49px; width:6px; height:6px; }
+    .dirty-80 .dirt-speckles { opacity:.28; }
+    .dirty-60 .dirt-speckles { opacity:.58; }
+    .dirty-40 .dirt-speckles { opacity:.88; }
+    .dirty-40 .dirt-speckles::after { content:"✦  •  ✦"; position:absolute; right:-2px; top:-2px; color:#947354; font-size:1rem; }
+    .hunger-50 .pet-body { transform:scaleX(.93); }
+    .hunger-25 .pet-body { transform:scaleX(.83); }
+    .hunger-50 .mouth { width:28px; height:13px; border-top:4px solid #3c2334; border-bottom:0; margin-top:16px; }
+    .hunger-25 .mouth { width:30px; height:13px; border-top:4px solid #3c2334; border-bottom:0; margin-top:16px; }
+    .hunger-25 .eyes { transform:scaleY(.68); transform-origin:bottom; }
+    .hunger-25 .face::after { content:"..."; display:block; margin-top:4px; color:#ad705d; font-weight:900; letter-spacing:.08em; }
+    .happy .eyes { transform:scale(1.08); }
+    .happy .mouth { width:36px; height:23px; border-top:0; border-bottom:6px solid #3c2334; border-radius:0 0 50% 50%; margin-top:16px; }
+    .happy .blush { background:rgba(248,101,122,.62); transform:scale(1.12); }
+    .mood-happy .eye { height:10px; margin-top:8px; background:transparent; border-top:4px solid #3c2334; border-radius:50% 50% 0 0; }
+    .mood-happy .eye::after { display:none; }
+    .mood-happy .mouth { width:37px; height:23px; border-top:0; border-bottom:6px solid #3c2334; border-radius:0 0 50% 50%; margin-top:16px; }
+    .mood-happy .blush { background:rgba(248,101,122,.62); transform:scale(1.12); }
+    .mood-sad .eyes { transform:translateY(3px) scaleY(.76); transform-origin:center bottom; }
+    .mood-sad .eyes { animation:sadBlink 3.8s ease-in-out infinite; }
+    .mood-sad .eye::before { content:""; position:absolute; left:5px; bottom:-8px; width:5px; height:9px; border-radius:50% 50% 55% 55%; background:#78cde9; opacity:0; animation:tearDrop 2.8s ease-in-out infinite; }
+    .mood-sad .eye:nth-child(2)::before { animation-delay:1.1s; }
+    .mood-sad .mouth { width:31px; height:14px; border-top:4px solid #3c2334; border-bottom:0; border-radius:50% 50% 0 0; margin-top:16px; }
+    .mood-sad .blush { opacity:.18; }
+    .mood-sad .pet-body { filter:saturate(.72) brightness(.97); }
+    .mood-angry .anger-brows { opacity:1; }
+    .mood-angry .eyes { transform:scaleY(.72); transform-origin:center bottom; }
+    .mood-angry .mouth { width:31px; height:13px; border-top:5px solid #3c2334; border-bottom:0; border-radius:50% 50% 0 0; margin-top:16px; }
+    .mood-angry .pet-body { animation:angryShake .32s ease-in-out 2; }
+    .pet.sleeping { animation:sleepBob 3.6s ease-in-out infinite; }
+    .sleeping .eyes { transform:scaleY(.16); transform-origin:center bottom; }
+    .sleeping .eye::after { opacity:0; }
+    .sleeping .mouth { width:19px; height:11px; border:3px solid #3c2334; border-radius:50%; margin-top:17px; }
+    .sleep-zzz { position:absolute; z-index:4; right:4px; top:10px; color:#6d71bd; font-size:1.25rem; font-weight:900; opacity:0; pointer-events:none; }
+    .sleeping .sleep-zzz { animation:zzzFloat 2.2s ease-in-out infinite; }
+    @keyframes sleepBob { 0%,100% { transform:translateY(2px) rotate(-2deg); } 50% { transform:translateY(8px) rotate(2deg); } }
+    @keyframes zzzFloat { 0% { opacity:0; transform:translate(0,8px) scale(.8); } 25%,75% { opacity:1; } 100% { opacity:0; transform:translate(18px,-22px) scale(1.1); } }
+    @keyframes sadBlink { 0%,78%,100% { transform:translateY(3px) scaleY(.76); } 84%,91% { transform:translateY(3px) scaleY(.2); } }
+    @keyframes tearDrop { 0%,48%,100% { opacity:0; transform:translateY(-4px); } 58%,78% { opacity:.72; transform:translateY(0); } }
+    .anger-brows { position:absolute; z-index:3; left:50%; top:-10px; width:94px; transform:translateX(-50%); display:flex; justify-content:space-between; opacity:0; transition:opacity .15s; }
+    .anger-brows span { display:block; width:30px; height:4px; border-radius:99px; background:#3c2334; }
+    .anger-brows span:first-child { transform:rotate(18deg); }
+    .anger-brows span:last-child { transform:rotate(-18deg); }
+    .angry .anger-brows { opacity:1; }
+    .angry .eyes { transform:scaleY(.78); transform-origin:center bottom; }
+    .angry .mouth { width:31px; height:13px; border-top:5px solid #3c2334; border-bottom:0; border-radius:50% 50% 0 0; margin-top:16px; }
+    .angry .pet-body { animation:angryShake .32s ease-in-out 2; }
+    @keyframes angryShake { 0%,100% { transform:translateX(0); } 25% { transform:translateX(-4px) rotate(-2deg); } 75% { transform:translateX(4px) rotate(2deg); } }
+    .eating .mouth { animation:chewMouth .24s ease-in-out infinite alternate; }
+    .eating .pet-body { animation:chewBody .42s ease-in-out infinite alternate; }
+    .eating .eyes { animation:chewEyes .42s ease-in-out infinite; transform-origin:center; }
+    .eating .eye::after { opacity:0; }
+    @keyframes chewMouth { from { transform:scaleY(.65); } to { transform:scaleY(1.25); } }
+    @keyframes chewBody { from { transform:translateX(-3px) rotate(-1deg); } to { transform:translateX(3px) rotate(1deg); } }
+    @keyframes chewEyes { 0%,100% { transform:scaleY(.18); } 42%,68% { transform:scaleY(1); } }
+    .tap-wiggle { animation:tapWiggle .42s ease !important; }
+    @keyframes tapWiggle { 0%,100% { transform:translateX(0) rotate(0); } 25% { transform:translateX(-9px) rotate(-5deg); } 75% { transform:translateX(9px) rotate(5deg); } }
+    .reaction { position:absolute; z-index:5; top:-25px; right:-25px; opacity:0; transform:translateY(8px) scale(.7); pointer-events:none; font-size:1.7rem; }
+    .reaction.show { animation:reactionPop 1s ease forwards; }
+    @keyframes reactionPop { 0% { opacity:0; transform:translateY(8px) scale(.7); } 20%,70% { opacity:1; transform:translateY(-6px) scale(1); } 100% { opacity:0; transform:translateY(-26px) scale(1.1); } }
+    .reunion .pet-body { animation:reunionBounce .62s ease-in-out 3; }
+    .reunion .face { animation:reunionFace .62s ease-in-out 3; }
+    @keyframes reunionBounce { 0%,100% { transform:translateY(0) scale(1); } 35% { transform:translateY(-13px) scale(1.04); } 70% { transform:translateY(0) scale(1.02); } }
+    @keyframes reunionFace { 0%,100% { transform:scale(1); } 45% { transform:scale(1.08) rotate(-2deg); } 72% { transform:scale(1.04) rotate(2deg); } }
+    .pet.idle.mood-happy .pet-body { animation:idleBreathe 2.8s ease-in-out infinite; }
+    .pet.idle.mood-sad .pet-body { animation:sadIdleBreathe 3.2s ease-in-out infinite; }
+    .pet.idle.mood-happy .eyes { animation:idleBlink 4.6s ease-in-out infinite; transform-origin:center; }
+    .pet.idle.mood-happy .ear.left { animation:idleEar 4.2s ease-in-out infinite; }
+    .pet.idle.mood-happy .ear.right { animation:idleEar 4.2s ease-in-out 1.2s infinite; }
+    @keyframes idleBreathe { 0%,100% { transform:scale(1); } 50% { transform:scale(1.025) translateY(-2px); } }
+    @keyframes sadIdleBreathe { 0%,100% { transform:scaleX(.99); } 50% { transform:scaleX(1.015) translateY(1px); } }
+    @keyframes idleBlink { 0%,78%,100% { transform:scaleY(1); } 84%,91% { transform:scaleY(.18); } }
+    @keyframes idleEar { 0%,76%,100% { transform:rotate(-25deg); } 84%,92% { transform:rotate(-34deg); } }
+    .need-speech { position:absolute; z-index:8; left:50%; top:153px; width:min(245px,calc(100vw - 64px)); transform:translateX(-50%) scale(.85); opacity:0; pointer-events:none; white-space:normal; text-align:center; padding:8px 12px; border-radius:14px; background:#fff0a7; color:#8b5b23; font-size:.78rem; font-weight:900; line-height:1.18; box-shadow:0 5px 0 rgba(177,122,55,.12); transition:opacity .2s,transform .2s; }
+    .need-speech::before { content:""; position:absolute; left:50%; top:-7px; transform:translateX(-50%); border-left:7px solid transparent; border-right:7px solid transparent; border-bottom:8px solid #fff0a7; }
+    .need-speech.show { opacity:1; transform:translateX(-50%) scale(1); animation:speechBounce .8s ease-in-out infinite alternate; }
+    @keyframes speechBounce { from { margin-top:0; } to { margin-top:-4px; } }
+    .hugging .pet-body { transform:scale(1.05); }
+    .hugging .pet-body::before { animation:armLeft .75s ease-in-out infinite alternate; }
+    .hugging .pet-body::after { animation:armRight .75s ease-in-out infinite alternate; }
+    @keyframes armLeft { from { transform:rotate(24deg); } to { transform:rotate(58deg) translate(8px,-7px); } }
+    @keyframes armRight { from { transform:rotate(-24deg); } to { transform:rotate(-58deg) translate(-8px,-7px); } }
+    .gift-side { position:absolute; z-index:6; left:calc(50% + 88px); bottom:96px; opacity:0; transform:translateY(14px) scale(.7) rotate(-8deg); pointer-events:none; font-size:3.2rem; }
+    .gift-side.show { animation:teddySide 3.1s ease both; }
+    @keyframes teddySide { 0% { opacity:0; transform:translateY(14px) scale(.7) rotate(-8deg); } 12%,78% { opacity:1; transform:translateY(0) scale(1) rotate(5deg); } 100% { opacity:0; transform:translateY(-10px) scale(.8) rotate(12deg); } }
+    @keyframes bob { 0%,100% { transform:translateY(0) rotate(-1deg); } 50% { transform:translateY(-8px) rotate(1deg); } }
+    .status { position: relative; z-index:2; margin: -10px auto 0; width: min(600px, 100%); display:grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .meter { background: rgba(255,251,248,.93); padding: 12px; border-radius: 16px; box-shadow: 0 8px 18px rgba(83,49,56,.08); }
+    .meter-head { display:flex; justify-content:space-between; color:var(--muted); font-size: .78rem; margin-bottom:7px; }
+    .track { height: 9px; background: #f3e8e6; border-radius:99px; overflow:hidden; }
+    .fill { height:100%; border-radius:inherit; transition: width .35s ease; }
+    .fill.hunger { background:#f4b34f; } .fill.clean { background:#62cf9a; } .fill.fun { background:#a18af1; }
+    .love-block { margin: 18px 2px 0; }
+    .love-line { display:flex; justify-content:space-between; align-items:center; margin-bottom:7px; }
+    .love-line strong { color: var(--pink-dark); }
+    .love-track { height: 12px; background:#f5dce6; border-radius:99px; overflow:hidden; }
+    .love-fill { height:100%; width:0%; background:linear-gradient(90deg,#ff9eae,#e85288); transition:width .4s ease; }
+    .controls { display:grid; grid-template-columns: repeat(4, 1fr); gap:10px; margin-top: 16px; }
+    .action { background: rgba(255,255,255,.78); border:1px solid rgba(119,70,87,.1); display:flex; flex-direction:column; align-items:center; gap:4px; font-size:.78rem; padding: 12px 8px; min-height:78px; }
+    .action .emoji { font-size: 1.45rem; }
+    .action .action-label { line-height:1.15; }
+    .action[disabled] { opacity:.55; cursor:not-allowed; transform:none; }
+    .action.is-full { opacity:.58; }
+    .tip { margin: 13px 2px 0; color:var(--muted); text-align:center; font-size:.83rem; min-height: 20px; }
+    .modal-backdrop { position:fixed; inset:0; display:grid; place-items:center; padding:20px; background:rgba(55,26,48,.35); backdrop-filter:blur(7px); z-index:10; }
+    .modal { width:min(520px, 100%); background:var(--cream); border-radius:28px; padding:25px; box-shadow:var(--shadow); text-align:center; }
+    .modal h2 { margin-bottom:8px; font-size:1.7rem; }
+    .modal p { color:var(--muted); line-height:1.55; }
+    .modal-actions { display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-top:20px; }
+    .game-menu { display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; margin-top:18px; }
+    .mini-choice { border:1px solid rgba(217,78,126,.18); background:#fff0f5; border-radius:18px; padding:15px 8px; min-height:105px; color:var(--ink); font-weight:800; cursor:pointer; }
+    .mini-choice span { display:block; font-size:2rem; margin-bottom:5px; }
+    .game-area { height: 235px; margin-top:18px; position:relative; overflow:hidden; border-radius:20px; background:linear-gradient(#fbe0ee,#fff2d8); border:2px dashed #f4b4c9; }
+    .tap-target { position:absolute; border:0; background:transparent; font-size:2.2rem; cursor:pointer; transition:left .18s, top .18s; }
+    .gift-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; padding:48px 20px; }
+    .gift { min-height:100px; border:0; border-radius:18px; background:#fff; font-size:2.4rem; cursor:pointer; box-shadow:0 8px 16px rgba(83,49,56,.08); }
+    .gift:disabled { opacity:.45; cursor:not-allowed; filter:grayscale(.6); }
+    .falling-heart { position:absolute; border:0; background:transparent; font-size:2.1rem; cursor:pointer; animation:fall 2.4s linear forwards; }
+    @keyframes fall { from { transform:translateY(-55px) rotate(-15deg); } to { transform:translateY(270px) rotate(15deg); } }
+    .countdown { font-weight:900; color:var(--pink-dark); margin-top:10px; }
+    .grown { text-align:center; padding: clamp(30px, 6vw, 64px) clamp(18px, 7vw, 64px); position:relative; overflow:hidden; }
+    .grown .big-heart { font-size: clamp(6rem, 24vw, 12rem); line-height:.8; color:#f35b8e; filter:drop-shadow(0 14px 0 rgba(196,63,105,.12)); animation:pulse 1.8s ease-in-out infinite; }
+    @keyframes pulse { 0%,100% { transform:scale(1); } 50% { transform:scale(1.06); } }
+    .grown h1 { font-size: clamp(1.55rem, 4vw, 2.5rem); margin:28px auto 16px; }
+    .love-letter { font-size: clamp(1rem, 2vw, 1.18rem); line-height:1.75; color:var(--muted); max-width: 640px; margin:0 auto; }
+    .signature { margin-top:22px; color:var(--pink-dark); font-weight:900; font-size:1.2rem; }
+    .bathroom { background:linear-gradient(180deg,#cceeff 0%,#eafaff 54%,#b4e4ed 54%,#8acdd6 100%); }
+    .bathroom .window { background:linear-gradient(135deg,#bbf3ff,#e5ffff); }
+    .bath-instructions { color:var(--muted); font-size:.92rem; line-height:1.45; }
+    .bath-surface { --bath-clean:0; position:relative; height:260px; margin-top:17px; border-radius:23px; overflow:hidden; background:radial-gradient(circle at 20% 28%,rgba(255,255,255,.95) 0 7px,transparent 8px),radial-gradient(circle at 74% 45%,rgba(255,255,255,.86) 0 10px,transparent 11px),linear-gradient(135deg,#d9f9ff,#a5e4ed); background-size:80px 75px,120px 95px,auto; touch-action:none; }
+    .bath-surface::before { content:"🛁"; position:absolute; left:50%; bottom:20px; transform:translateX(-50%); font-size:7rem; opacity:.36; }
+    .bath-dirt { position:absolute; inset:0; z-index:1; opacity:calc(1 - var(--bath-clean)); transition:opacity .2s; pointer-events:none; }
+    .bath-dirt span { position:absolute; width:31px; height:22px; border-radius:50%; background:rgba(151,104,73,.58); filter:blur(1px); }
+    .bath-dirt span:nth-child(1) { left:16%; top:23%; transform:rotate(18deg); }
+    .bath-dirt span:nth-child(2) { left:34%; top:61%; width:42px; height:18px; }
+    .bath-dirt span:nth-child(3) { right:17%; top:30%; width:25px; height:30px; }
+    .bath-dirt span:nth-child(4) { right:29%; bottom:17%; width:35px; height:17px; }
+    .bath-dirt span:nth-child(5) { left:22%; bottom:21%; width:18px; height:15px; }
+    .sponge { position:absolute; left:43%; top:38%; z-index:2; width:76px; height:54px; border-radius:45% 55% 42% 52%; background:linear-gradient(135deg,#fff2a8,#f4c45b); box-shadow:inset -8px -7px 0 rgba(195,135,45,.15),0 8px 10px rgba(92,147,160,.18); transform:rotate(-12deg); pointer-events:none; transition:left .08s,top .08s; }
+    .sponge::before { content:"✦  •  ✦"; position:absolute; color:white; font-size:1.1rem; left:8px; top:-27px; letter-spacing:.2em; }
+    .bath-progress { margin-top:10px; height:10px; border-radius:99px; background:#bde8ed; overflow:hidden; }
+    .bath-progress-fill { height:100%; width:0; background:linear-gradient(90deg,#fff2a8,#62cfca); transition:width .18s; }
+    .bath-done { color:#2a8e86; font-weight:900; min-height:20px; margin-top:8px; }
+    .gift-flying { position:fixed; z-index:30; pointer-events:none; font-size:3.2rem; animation:giftTravel 1.15s cubic-bezier(.2,.8,.35,1) forwards; }
+    @keyframes giftTravel { 0% { opacity:0; transform:translate(0,0) scale(.55) rotate(-18deg); } 18% { opacity:1; transform:translate(0,-25px) scale(1.05) rotate(12deg); } 100% { opacity:0; transform:translate(var(--gift-dx),var(--gift-dy)) scale(1.28) rotate(8deg); } }
+    @media (max-width: 600px) {
+      .app { width: min(100% - 16px, 940px); padding-top: 8px; }
+      .game-shell { padding: 12px; border-radius:24px; }
+      .topbar { align-items:flex-start; }
+      .anniversary { max-width: 120px; }
+      .room { min-height: 350px; padding: 14px; }
+      .status { grid-template-columns: 1fr; width: min(270px, 100%); margin-top:-8px; }
+      .meter { padding: 9px 11px; }
+      .controls { grid-template-columns: repeat(2, 1fr); }
+      .game-menu { grid-template-columns:1fr; }
+      .pet-stage { min-height: 285px; padding-top: 105px; }
+      .window { transform:translateX(-50%) scale(.82); transform-origin:top center; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section id="intro" class="screen">
+      <div class="intro">
+        <div class="eyebrow">Una sorpresa de 9 meses</div>
+        <h1 id="introTitle">Te tengo algo que decir, amor...</h1>
+        <p id="introText">Después de 9 meses...</p>
+        <div class="dots" aria-label="Progreso de la sorpresa"><span class="dot active"></span><span class="dot"></span><span class="dot"></span></div>
+        <button id="nextBtn" class="primary">Siguiente</button>
+      </div>
+    </section>
+
+    <section id="petScreen" class="hidden">
+      <div class="game-shell">
+        <div class="topbar">
+          <div class="brand"><span class="brand-heart">♥</span> Nuestro cariño jiji</div>
+          <div class="anniversary">9 meses de nosotros<br><strong id="daysLabel">Cuidándolo juntos</strong></div>
+        </div>
+        <div class="room" id="room">
+          <div class="window"></div><div class="cloud"></div><div class="cloud two"></div>
+          <div id="moodBadge" class="mood-badge" aria-live="polite">🥰 Feliz</div>
+          <div id="needNotice" class="room-notice" aria-live="polite"></div>
+          <div id="sleepLabel" class="sleep-label" aria-live="polite"></div>
+          <div id="bathScene" class="bath-scene hidden" aria-label="Baño interactivo">
+            <div class="bath-scene-title">🫧 Pasale la esponjita por encima</div>
+            <div id="bathSceneSurface" class="bath-scene-surface">
+              <div id="bathSceneDirt" class="bath-scene-dirt" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+              <div id="bathSceneSponge" class="bath-scene-sponge" aria-hidden="true"></div>
+            </div>
+            <div id="bathSceneDone" class="bath-scene-done" aria-live="polite"></div>
+            <div class="bath-scene-progress"><div id="bathSceneProgressFill" class="bath-scene-progress-fill"></div></div>
+            <button id="closeBathScene" class="bath-scene-close" type="button">Listo</button>
+          </div>
+          <div class="pet-stage">
+            <div class="pet-shadow"></div>
+            <div id="giftSide" class="gift-side" aria-live="polite"></div>
+            <div id="pet" class="pet" role="button" tabindex="0" aria-label="Acariciar a nuestro cariño">
+              <div class="ear left"></div><div class="ear right"></div><div class="pet-body"></div>
+              <div class="dirt-speckles" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+              <div class="face"><div class="anger-brows" aria-hidden="true"><span></span><span></span></div><div class="eyes"><span class="eye"></span><span class="eye"></span></div><span class="blush left"></span><span class="blush right"></span><div class="mouth"></div></div>
+              <div class="sleep-zzz" aria-hidden="true">Zzz</div>
+              <div class="bib">♥</div>
+              <div id="petReaction" class="reaction" aria-live="polite">💗</div>
+              <div id="needSpeech" class="need-speech" aria-live="polite"></div>
+            </div>
+          </div>
+        </div>
+        <div class="status" aria-label="Necesidades del pequeño amor">
+          <div class="meter"><div class="meter-head"><span>🍓 Hambre</span><strong id="hungerValue">100%</strong></div><div class="track"><div id="hungerFill" class="fill hunger"></div></div></div>
+          <div class="meter"><div class="meter-head"><span>🫧 Higiene</span><strong id="cleanValue">100%</strong></div><div class="track"><div id="cleanFill" class="fill clean"></div></div></div>
+          <div class="meter"><div class="meter-head"><span>🎈 Diversión</span><strong id="funValue">100%</strong></div><div class="track"><div id="funFill" class="fill fun"></div></div></div>
+        </div>
+        <div class="love-block"><div class="love-line"><span>Hacelo crecer mi amor jiji</span><strong id="loveValue">0 / 100</strong></div><div class="love-track"><div id="loveFill" class="love-fill"></div></div></div>
+        <div class="controls">
+          <button class="action" data-action="feed"><span class="emoji">🍓</span><span class="action-label">Dar de comer</span></button>
+          <button class="action" data-action="bath"><span class="emoji">🛁</span><span class="action-label">Bañarlo</span></button>
+          <button class="action" data-action="play"><span class="emoji">🎮</span><span class="action-label">Jugar</span></button>
+          <button class="action" data-action="cuddle"><span class="emoji">💗</span><span class="action-label">Abrazar</span></button>
+        </div>
+        <p id="tip" class="tip" aria-live="polite">Hacé clic en él para darle mimitos.</p>
+      </div>
+    </section>
+
+    <section id="grownScreen" class="screen hidden">
+      <div class="intro grown">
+        <div class="eyebrow">Nivel máximo desbloqueado</div>
+        <div class="big-heart">♥</div>
+        <h1>CRECIO COMO MI PIJ CUANDO TE VEO</h1>
+        <p class="love-letter">Así de grande como tu ort—<br><span style="font-size:.82em">ue, te amo mucho, mi amor.</span><br><br>Nunca me voy a cansar de hacer estas cosas por vos. Feliz de los 9 meses que pasé con mi cuchurrumina. Todas las peleas y momentos difíciles que tuvimos los pasamos y cuidamos lo nuestro, así como vos cuidaste de nuestro “hijo”, je. Ti amo muito &lt;3</p>
+        <div class="signature">Por muchos mesesitos más 💞</div>
+        <button id="backToPet" class="primary" type="button">Volver con nuestro cariñito</button>
+      </div>
+    </section>
+  </main>
+
+  <div id="modalBackdrop" class="modal-backdrop hidden">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <h2 id="modalTitle">¡A jugar!</h2><p id="modalText">Atrapá los corazoncitos antes de que caigan.</p>
+      <div id="gameMenu" class="game-menu">
+        <button class="mini-choice" data-mini="hearts"><span>💘</span>Atrapar corazones</button>
+        <button class="mini-choice" data-mini="tap"><span>💗</span>Toques de amor</button>
+        <button class="mini-choice" data-mini="gift"><span>🎁</span>Elegir un mimo</button>
+      </div>
+      <div id="gameArea" class="game-area hidden"></div><div id="countdown" class="countdown"></div>
+      <div class="modal-actions"><button id="closeModal" class="secondary">Después</button></div>
+    </div>
+  </div>
+
+  <script>
+    const KEY = 'nuestro-pequeno-amor-v4';
+    const DAILY_LOVE_CAP = 50;
+    const introSteps = [
+      ['Te tengo algo que decir, amor...', 'Después de 9 meses...'],
+      ['Pasó algo...', 'Que tenés que saber...'],
+      ['Algo nació entre nosotros, mor...', 'Y no podía esperar para presentártelo.']
+    ];
+    const defaultState = { seenIntro: false, activated: false, step: 0, hunger: 86, clean: 85, fun: 72, love: 0, loveToday: 0, loveDay: '', cookieDay: '', lastTick: Date.now(), lastInteraction: Date.now(), lastTouchDay: '', missedVisit: false, grown: false };
+    let state = loadState();
+    let showGrownScreen = state.grown;
+    let gameTimer = null;
+    let gameTimeouts = [];
+    let miniFinished = false;
+    let bathProgress = 0;
+    let bathCleanedCount = 0;
+    let bathDone = false;
+    let bathStartClean = 0;
+    let speechTimer = null;
+    let greetingTimer = null;
+    let angryTimer = null;
+    let reunionTimer = null;
+    let idleTimer = null;
+    const $ = (id) => document.getElementById(id);
+    function loadState() {
+      let saved = {};
+      try { saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch { saved = {}; }
+      const next = { ...defaultState, ...saved };
+      const now = Date.now();
+      if (!Object.prototype.hasOwnProperty.call(saved, 'activated') && next.seenIntro) next.activated = true;
+      if (!Number.isFinite(saved.lastInteraction)) next.lastInteraction = now;
+      else if (now - next.lastInteraction >= 3600000) next.missedVisit = true;
+      else if (saved.missedVisit) next.missedVisit = false;
+      return next;
+    }
+    function save() { state.lastTick = Date.now(); localStorage.setItem(KEY, JSON.stringify(state)); }
+    function activateCariño() {
+      if (state.activated) return;
+      state.activated = true; state.lastTick = Date.now(); state.lastInteraction = Date.now(); state.missedVisit = false; save();
+    }
+    function resetIdle() {
+      const pet = $('pet');
+      pet.classList.remove('idle'); clearTimeout(idleTimer);
+      idleTimer = setTimeout(() => { if (!isArgentinaNight() && !state.missedVisit && !state.grown) pet.classList.add('idle'); }, 3500);
+    }
+    function showPetSpeech(message, duration = 2600) {
+      const speech = $('needSpeech');
+      speech.textContent = message; speech.classList.remove('show'); void speech.offsetWidth; speech.classList.add('show');
+      clearTimeout(speechTimer); speechTimer = setTimeout(() => speech.classList.remove('show'), duration);
+    }
+    function showDailyGreeting() {
+      const first = 'Bom dia mi amor<3';
+      const second = 'Te estaba esperando bb';
+      showPetSpeech(first, 2200); $('tip').textContent = first;
+      clearTimeout(greetingTimer);
+      greetingTimer = setTimeout(() => { showPetSpeech(second, 2600); $('tip').textContent = second; }, 1200);
+    }
+    function showReunion() {
+      const pet = $('pet');
+      pet.classList.remove('reunion'); void pet.offsetWidth; pet.classList.add('reunion');
+      pet.classList.remove('mood-sad','mood-angry','sleeping'); pet.classList.add('mood-happy');
+      const speech = $('needSpeech');
+      speech.textContent = 'Te extrañé mucho :c'; speech.classList.add('show');
+      $('tip').textContent = 'Te extrañé mucho :c';
+      showReaction('💞');
+      clearTimeout(reunionTimer);
+      reunionTimer = setTimeout(() => { pet.classList.remove('reunion'); speech.classList.remove('show'); render(); }, 2800);
+    }
+    function markInteraction() {
+      const wasAway = state.missedVisit;
+      const today = getDayKey(); const firstTouchToday = state.lastTouchDay !== today;
+      state.lastInteraction = Date.now(); state.lastTouchDay = today; state.missedVisit = false; save(); resetIdle();
+      $('needSpeech').classList.remove('show'); clearTimeout(speechTimer); clearTimeout(greetingTimer); clearTimeout(angryTimer);
+      if (wasAway) setTimeout(showReunion, 0);
+      else if (firstTouchToday) setTimeout(showDailyGreeting, 0);
+    }
+    function applyElapsed() {
+      const elapsed = Math.max(0, Date.now() - (state.lastTick || Date.now()));
+      const hours = elapsed / 3600000;
+      // El pequeño necesita atención con el paso del tiempo real: baja suave, no de golpe.
+      state.hunger = clamp(state.hunger - hours * 7, 0, 100);
+      state.clean = clamp(state.clean - hours * 4.5, 0, 100);
+      state.fun = clamp(state.fun - hours * 5.5, 0, 100);
+      state.lastTick = Date.now();
+      save();
+    }
+    function clamp(n, min, max) { return Math.max(min, Math.min(max, n)); }
+    function getDayKey() { const now = new Date(); return now.getFullYear() + '-' + now.getMonth() + '-' + now.getDate(); }
+    function getArgentinaHour() { return Number(new Intl.DateTimeFormat('es-AR', { timeZone:'America/Argentina/Buenos_Aires', hour:'2-digit', hourCycle:'h23' }).format(new Date())); }
+    function getTimeTheme() {
+      const hour = getArgentinaHour();
+      if (hour >= 23 || hour < 6) return 'night';
+      if (hour >= 17) return 'afternoon';
+      return 'day';
+    }
+    function isArgentinaNight() { return getTimeTheme() === 'night'; }
+    function applyTimeTheme() {
+      const theme = getTimeTheme();
+      document.body.classList.remove('time-day','time-afternoon','time-night');
+      document.body.classList.add('time-' + theme);
+      const room = $('room');
+      if (room) {
+        room.classList.toggle('night-mode', theme === 'night');
+        room.classList.toggle('afternoon-mode', theme === 'afternoon');
+      }
+      return theme;
+    }
+    function getMood() {
+      if (isArgentinaNight()) return 'sleeping';
+      if (state.missedVisit) return 'sad';
+      const lowestNeed = Math.min(state.hunger, state.clean, state.fun);
+      if (lowestNeed <= 10) return 'angry';
+      if (lowestNeed <= 35) return 'sad';
+      return 'happy';
+    }
+    const moodLabels = { happy:'🥰 Feliz', sad:'😢 Tristón', angry:'😠 Enojadito', sleeping:'😴 Durmiendo' };
+    function ensureDailyLove() { const today = getDayKey(); if (state.loveDay !== today) { state.loveDay = today; state.loveToday = 0; return true; } return false; }
+    function renderIntro() {
+      applyTimeTheme();
+      $('intro').classList.remove('hidden'); $('petScreen').classList.add('hidden'); $('grownScreen').classList.add('hidden');
+      const [title, text] = introSteps[state.step]; $('introTitle').textContent = title; $('introText').textContent = text;
+      document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === state.step));
+      $('nextBtn').textContent = state.step === 2 ? 'Ver' : 'Siguiente';
+    }
+    function showPet() { $('intro').classList.add('hidden'); $('grownScreen').classList.add('hidden'); $('petScreen').classList.remove('hidden'); render(); resetIdle(); }
+    function updateNeedClasses() {
+      const room = $('room');
+      room.classList.toggle('dirty', state.clean < 80);
+      room.classList.toggle('dirty-80', state.clean < 80);
+      room.classList.toggle('dirty-60', state.clean < 60);
+      room.classList.toggle('dirty-40', state.clean < 40);
+      room.classList.toggle('hunger-50', state.hunger <= 50);
+      room.classList.toggle('hunger-25', state.hunger <= 25);
+    }
+    function updateControls() {
+      const full = { feed: state.hunger >= 99.5, bath: state.clean >= 99.5, play: state.fun >= 99.5 };
+      const sleeping = isArgentinaNight();
+      const locked = sleeping || state.missedVisit;
+      const labels = { feed: 'Dar de comer', bath: 'Bañarlo', play: 'Jugar', cuddle: 'Abrazar' };
+      document.querySelectorAll('[data-action]').forEach((button) => {
+        const type = button.dataset.action;
+        const isFull = Boolean(full[type]);
+        button.disabled = locked || (type === 'play' && isFull);
+        button.classList.toggle('is-full', isFull);
+        button.setAttribute('aria-disabled', String(locked || (type === 'play' && isFull)));
+        button.querySelector('.action-label').textContent = labels[type];
+      });
+    }
+    function render() {
+      applyElapsed();
+      if (ensureDailyLove()) save();
+      const mood = getMood();
+      const sleeping = mood === 'sleeping';
+      applyTimeTheme();
+      const pet = $('pet');
+      ['mood-happy','mood-sad','mood-angry'].forEach((name) => pet.classList.remove(name));
+      pet.classList.add('mood-' + mood);
+      pet.classList.toggle('sleeping', sleeping);
+      $('moodBadge').textContent = moodLabels[mood];
+      $('sleepLabel').textContent = sleeping ? '🌙 Está durmiendo hasta las 06:00' : '';
+      $('pet').setAttribute('aria-label', sleeping ? 'Nuestro cariño está durmiendo' : 'Acariciar a nuestro cariño');
+      const speech = $('needSpeech');
+      if (state.missedVisit) { speech.textContent = '¿Por qué no me viniste a visitar :('; speech.classList.add('show'); }
+      else if (!pet.classList.contains('reunion')) speech.classList.remove('show');
+      if (sleeping) {
+        clearGameTimers();
+        $('modalBackdrop').classList.add('hidden');
+        $('bathScene').classList.add('hidden');
+        $('room').classList.remove('bathroom-active','is-bathing');
+      }
+      [['hunger', 'Hambre'], ['clean', 'Higiene'], ['fun', 'Diversión']].forEach(([key]) => { $(key+'Value').textContent = Math.round(state[key]) + '%'; $(key+'Fill').style.width = state[key] + '%'; });
+      $('loveValue').textContent = Math.round(state.love) + ' / 100'; $('loveFill').style.width = state.love + '%';
+      $('daysLabel').textContent = Math.min(state.loveToday, DAILY_LOVE_CAP) + ' / ' + DAILY_LOVE_CAP + ' de amor hoy';
+      let notice = '';
+      if (!sleeping && !state.missedVisit) {
+        if (state.hunger < 25) notice = 'Parece que alguien tiene hambre...';
+        else if (state.clean < 25) notice = 'Hay que pasar por el bañito 🫧';
+        else if (state.fun < 25) notice = 'Está aburridito, ¿jugamos?';
+      }
+      $('needNotice').textContent = notice; $('needNotice').classList.toggle('show', Boolean(notice));
+      updateNeedClasses();
+      updateControls();
+      if (state.grown && showGrownScreen) { $('petScreen').classList.add('hidden'); $('grownScreen').classList.remove('hidden'); }
+      else { $('petScreen').classList.remove('hidden'); $('grownScreen').classList.add('hidden'); }
+      if (sleeping) $('tip').textContent = 'Zzz... Nuestro cariño está durmiendo. Vuelve después de las 06:00 🌙';
+      else if (state.missedVisit) $('tip').textContent = '';
+      else if (state.hunger >= 25 && state.clean >= 25 && state.fun >= 25) $('tip').textContent = 'Hacé clic en él para darle mimitos.';
+    }
+    function showReaction(symbol) {
+      const pet = $('pet'); const reaction = $('petReaction');
+      resetIdle();
+      reaction.textContent = symbol; reaction.classList.remove('show'); pet.classList.remove('tap-wiggle');
+      void reaction.offsetWidth; void pet.offsetWidth;
+      reaction.classList.add('show'); pet.classList.add('tap-wiggle');
+      setTimeout(() => pet.classList.remove('tap-wiggle'), 450);
+    }
+    function showHug() {
+      const pet = $('pet'); pet.classList.remove('hugging'); void pet.offsetWidth; pet.classList.add('hugging');
+      setTimeout(() => pet.classList.remove('hugging'), 1500);
+    }
+    function showEating() {
+      const pet = $('pet'); pet.classList.remove('eating'); void pet.offsetWidth; pet.classList.add('eating');
+      setTimeout(() => pet.classList.remove('eating'), 2100);
+    }
+    function showNeedSpeech() {
+      const speech = $('needSpeech'); const pet = $('pet');
+      speech.textContent = 'NO QUIERO MAAAA'; speech.classList.remove('show'); void speech.offsetWidth; speech.classList.add('show');
+      pet.classList.remove('angry'); void pet.offsetWidth; pet.classList.add('angry');
+      clearTimeout(speechTimer); clearTimeout(angryTimer); speechTimer = setTimeout(() => speech.classList.remove('show'), 2400); angryTimer = setTimeout(() => pet.classList.remove('angry'), 2400);
+    }
+    function showGiftFace(emoji) {
+      const pet = $('pet');
+      if (emoji === '🌹') { pet.classList.remove('happy'); void pet.offsetWidth; pet.classList.add('happy'); setTimeout(() => pet.classList.remove('happy'), 2800); }
+      if (emoji === '🍪') showEating();
+      if (emoji === '🧸') { const side = $('giftSide'); side.textContent='🧸'; side.classList.remove('show'); void side.offsetWidth; side.classList.add('show'); setTimeout(() => side.classList.remove('show'), 3200); }
+    }
+    function addLove(amount, message, reaction = '💗') {
+      ensureDailyLove();
+      const wasGrown = state.grown;
+      const remainingToday = Math.max(0, DAILY_LOVE_CAP - state.loveToday);
+      const granted = Math.min(amount, remainingToday);
+      state.love = clamp(state.love + granted, 0, 100); state.loveToday += granted;
+      if (state.love >= 100) { state.grown = true; if (!wasGrown) showGrownScreen = true; }
+      save(); render();
+      if (!state.grown && granted > 0) { $('tip').textContent = message; showReaction(reaction); }
+      if (!state.grown && granted === 0) { $('tip').textContent = 'El amor de hoy ya está completito, mañana seguimos jiji 💞'; showReaction('😴'); }
+      if (state.grown) setTimeout(render, 450);
+    }
+    function action(type) {
+      applyElapsed();
+      if (isArgentinaNight() || state.missedVisit) { render(); return; }
+      markInteraction();
+      if (type === 'feed') { if (state.hunger >= 99.5) { showNeedSpeech(); return; } state.hunger = clamp(state.hunger + 28, 0, 100); addLove(7, 'Ñam ñam. Le diste comidita con amor 🍓', '🍓'); showEating(); }
+      if (type === 'bath') { if (state.clean >= 99.5) { showNeedSpeech(); return; } openBath(); }
+      if (type === 'cuddle') { state.fun = clamp(state.fun + 15, 0, 100); addLove(9, 'Se quedó acurrucadito con vos 💗', '🥰'); showHug(); }
+      if (type === 'play') openMiniGame();
+    }
+    function openMiniGame() {
+      clearGameTimers(); miniFinished = false;
+      $('modalBackdrop').classList.remove('hidden'); $('gameMenu').classList.remove('hidden'); $('gameArea').classList.add('hidden'); $('gameArea').innerHTML = '';
+      $('modalTitle').textContent = '¡A jugar!'; $('modalText').textContent = 'Elegí un minijuego para que no se aburra.'; $('countdown').textContent = '';
+    }
+    function clearGameTimers() { if (gameTimer) clearTimeout(gameTimer); gameTimer = null; gameTimeouts.forEach(clearTimeout); gameTimeouts = []; }
+    function startMiniGame(type) {
+      if (isArgentinaNight() || state.missedVisit) return;
+      clearGameTimers(); miniFinished = false; $('gameMenu').classList.add('hidden'); $('gameArea').classList.remove('hidden'); $('gameArea').innerHTML = '';
+      if (type === 'hearts') runHeartGame();
+      if (type === 'tap') runTapGame();
+      if (type === 'gift') runGiftGame();
+    }
+    function finishMiniGame(message, symbol = '🎮') {
+      if (miniFinished) return; miniFinished = true; clearGameTimers();
+      state.fun = clamp(state.fun + 32, 0, 100);
+      $('modalText').textContent = '¡Qué bien se divirtió! Cada juego también suma amor.';
+      $('countdown').textContent = 'Misión cumplida 💞'; $('gameArea').innerHTML = '<div style="display:grid;place-items:center;height:100%;font-size:4rem">🎉</div>';
+      addLove(12, message, symbol);
+    }
+    function runHeartGame() {
+      let score = 0; let left = 12; $('modalText').textContent = 'Atrapá 7 corazoncitos antes de que caigan.'; $('countdown').textContent = 'Corazones atrapados: 0 / 7';
+      const spawn = () => {
+        if (left <= 0 || miniFinished) return; left--;
+        const heart = document.createElement('button'); heart.className='falling-heart'; heart.textContent=['💗','💖','💘'][Math.floor(Math.random()*3)]; heart.style.left=(8+Math.random()*78)+'%'; heart.style.top='-8px';
+        heart.addEventListener('click', () => { if (miniFinished) return; score++; heart.remove(); $('countdown').textContent='Corazones atrapados: '+score+' / 7'; if(score>=7) finishMiniGame('Jugaron juntos. Eso siempre suma amor 🎮', '💘'); });
+        $('gameArea').appendChild(heart); gameTimeouts.push(setTimeout(()=>heart.remove(),2400)); gameTimeouts.push(setTimeout(spawn,420));
+      };
+      gameTimer = setTimeout(spawn, 150); gameTimeouts.push(setTimeout(() => finishMiniGame('Se divirtieron atrapando corazones 💘', '💘'), 5600));
+    }
+    function runTapGame() {
+      let score = 0; $('modalText').textContent = 'Tocá el corazón 6 veces. ¡Rápido!'; $('countdown').textContent = 'Toques: 0 / 6';
+      const target = document.createElement('button'); target.className='tap-target'; target.textContent='💗'; $('gameArea').appendChild(target);
+      const move = () => { target.style.left=(8+Math.random()*78)+'%'; target.style.top=(12+Math.random()*66)+'%'; };
+      target.addEventListener('click', () => { score++; $('countdown').textContent='Toques: '+score+' / 6'; move(); if(score>=6) finishMiniGame('Le dieron muchos toquecitos de amor 💗', '💗'); }); move();
+      gameTimeouts.push(setTimeout(() => finishMiniGame('Unos toques de amor para alegrar el día 💗', '💗'), 6500));
+    }
+    function runGiftGame() {
+      $('modalText').textContent = 'Elegí qué mimo querés regalarle.'; $('countdown').textContent = 'Un mimo elegido con amor';
+      const grid = document.createElement('div'); grid.className='gift-grid'; [['🌹','Una flor'],['🍪','Una galletita'],['🧸','Un peluche']].forEach(([emoji, label]) => { const gift=document.createElement('button'); const cookieAlreadyGiven = emoji === '🍪' && state.cookieDay === getDayKey(); gift.className='gift'; gift.textContent=emoji; gift.setAttribute('aria-label', cookieAlreadyGiven ? 'Galletita ya dada hoy' : label); gift.disabled=cookieAlreadyGiven; if (cookieAlreadyGiven) gift.textContent='🍪 ✓'; if (!cookieAlreadyGiven) gift.addEventListener('click',()=>giveGift(emoji, label)); grid.appendChild(gift); }); $('gameArea').appendChild(grid);
+    }
+    function giveGift(emoji, label) {
+      if (miniFinished) return; miniFinished = true; clearGameTimers(); $('modalBackdrop').classList.add('hidden');
+      markInteraction();
+      state.fun = clamp(state.fun + 32, 0, 100);
+      if (emoji === '🍪') { state.cookieDay = getDayKey(); save(); }
+      const petRect = $('pet').getBoundingClientRect(); const startX = window.innerWidth / 2 - 24; const startY = window.innerHeight / 2 - 24;
+      const gift = document.createElement('div'); gift.className='gift-flying'; gift.textContent=emoji; gift.setAttribute('aria-label', label); gift.style.left=startX+'px'; gift.style.top=startY+'px';
+      gift.style.setProperty('--gift-dx', (petRect.left + petRect.width / 2 - startX) + 'px'); gift.style.setProperty('--gift-dy', (petRect.top + petRect.height / 2 - startY) + 'px'); document.body.appendChild(gift);
+      const giftMessage = emoji === '🌹' ? 'QUE NINDA FLOOOR<3' : emoji === '🍪' ? 'MMM Q YICO MA' : 'SUAVECITO Y COMODO COMO TU ORT, perdon fue papa';
+      setTimeout(() => { gift.remove(); addLove(12, giftMessage, emoji); $('tip').textContent = giftMessage; showGiftFace(emoji); showReaction('💞'); }, 950);
+    }
+    $('nextBtn').addEventListener('click', () => { activateCariño(); if (state.step < 2) { state.step++; save(); renderIntro(); } else { state.seenIntro = true; save(); showPet(); } });
+    $('backToPet').addEventListener('click', () => { showGrownScreen = false; markInteraction(); showPet(); });
+    $('closeModal').addEventListener('click', () => { clearGameTimers(); $('modalBackdrop').classList.add('hidden'); $('gameMenu').classList.remove('hidden'); $('gameArea').classList.add('hidden'); $('modalText').textContent='Elegí un minijuego para que no se aburra.'; });
+    document.querySelectorAll('[data-mini]').forEach(button => button.addEventListener('click', () => startMiniGame(button.dataset.mini)));
+    document.querySelectorAll('[data-action]').forEach(btn => btn.addEventListener('click', () => action(btn.dataset.action)));
+    $('pet').addEventListener('click', () => { if (isArgentinaNight()) { render(); return; } markInteraction(); addLove(3, 'Le diste un mimito. Mirá cómo sonríe 🥹', '💞'); });
+    $('pet').addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('pet').click(); } });
+    document.querySelectorAll('[data-action]').forEach(btn => btn.addEventListener('pointerdown', () => { if (!isArgentinaNight() && !state.missedVisit) showReaction(btn.dataset.action === 'feed' ? '🍓' : btn.dataset.action === 'cuddle' ? '🥰' : '✨'); }));
+    document.querySelectorAll('[data-mini]').forEach(button => button.addEventListener('pointerdown', () => { if (!isArgentinaNight() && !state.missedVisit) showReaction('✨'); }));
+    function openBath() {
+      markInteraction(); bathProgress = 0; bathCleanedCount = 0; bathDone = false; bathStartClean = state.clean;
+      document.querySelectorAll('#bathSceneDirt span').forEach((stain) => stain.classList.remove('cleaned'));
+      $('room').classList.add('bathroom-active','is-bathing'); $('bathScene').classList.remove('hidden');
+      $('bathSceneSurface').style.setProperty('--bath-clean','0'); $('bathSceneProgressFill').style.width='0%'; $('bathSceneDone').textContent='';
+      $('bathSceneSponge').style.left='43%'; $('bathSceneSponge').style.top='48%';
+    }
+    function scrubBath(event) {
+      if (bathDone) return;
+      const surface = $('bathSceneSurface'); const rect = surface.getBoundingClientRect();
+      const x = clamp(event.clientX - rect.left - 34, 0, rect.width - 68); const y = clamp(event.clientY - rect.top - 24, 0, rect.height - 49);
+      $('bathSceneSponge').style.left = x + 'px'; $('bathSceneSponge').style.top = y + 'px';
+      const spongeRect = $('bathSceneSponge').getBoundingClientRect();
+      document.querySelectorAll('#bathSceneDirt span:not(.cleaned)').forEach((stain) => {
+        const stainRect = stain.getBoundingClientRect();
+        const overlaps = spongeRect.left < stainRect.right && spongeRect.right > stainRect.left && spongeRect.top < stainRect.bottom && spongeRect.bottom > stainRect.top;
+        if (overlaps) { stain.classList.add('cleaned'); bathCleanedCount++; }
+      });
+      const totalStains = document.querySelectorAll('#bathSceneDirt span').length;
+      bathProgress = totalStains ? (bathCleanedCount / totalStains) * 100 : 100;
+      $('bathSceneProgressFill').style.width = bathProgress + '%';
+      state.clean = clamp(bathStartClean + (100 - bathStartClean) * (bathProgress / 100), 0, 100);
+      render();
+      if (bathCleanedCount >= totalStains) finishBath();
+    }
+    function finishBath() { if (bathDone) return; bathDone=true; state.clean=100; save(); $('bathSceneDone').textContent='¡Quedó limpito y lleno de espuma! 🫧'; addLove(8, 'Quedó limpito y con olor a amor 🫧', '🫧'); }
+    let scrubbing = false; $('bathSceneSurface').addEventListener('pointerdown', (e) => { scrubbing=true; $('bathSceneSurface').setPointerCapture(e.pointerId); scrubBath(e); }); $('bathSceneSurface').addEventListener('pointermove', (e) => { if(scrubbing) scrubBath(e); }); $('bathSceneSurface').addEventListener('pointerup', () => scrubbing=false); $('bathSceneSurface').addEventListener('pointercancel', () => scrubbing=false);
+    $('closeBathScene').addEventListener('click', () => { $('bathScene').classList.add('hidden'); $('room').classList.remove('bathroom-active','is-bathing'); render(); });
+    setInterval(() => { if (!state.grown && state.seenIntro) render(); }, 15000);
+    if (state.grown) { $('intro').classList.add('hidden'); render(); } else if (state.seenIntro) showPet(); else renderIntro();
+  </script>
+</body>
+</html>
