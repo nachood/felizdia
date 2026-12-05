@@ -112,7 +112,7 @@
     .mood-badge { position:absolute; z-index:5; left:18px; top:16px; padding:7px 12px; border-radius:999px; background:rgba(255,255,255,.78); color:var(--ink); font-size:.78rem; font-weight:900; box-shadow:0 6px 15px rgba(55,30,65,.08); }
     .sleep-label { position:absolute; z-index:5; left:20px; top:52px; color:#f6f1ff; font-size:.78rem; font-weight:900; text-shadow:0 2px 4px rgba(22,27,70,.35); }
     .sleep-label:empty { display:none; }
-    .bath-scene { position:absolute; inset:0; z-index:2; pointer-events:none; }
+    .bath-scene { position:absolute; inset:0; z-index:6; pointer-events:none; }
     .bath-scene-title { position:absolute; left:50%; top:16px; transform:translateX(-50%); padding:7px 14px; border-radius:999px; background:rgba(255,255,255,.76); color:#318b94; font-weight:900; font-size:.84rem; white-space:nowrap; }
     .bath-scene-surface { position:absolute; inset:0; pointer-events:auto; touch-action:none; }
     .bath-scene-surface::before { content:"🛁"; position:absolute; left:50%; bottom:18px; transform:translateX(-50%); font-size:7rem; opacity:.32; }
@@ -191,6 +191,11 @@
     .sleeping .eyes { transform:scaleY(.16); transform-origin:center bottom; }
     .sleeping .eye::after { opacity:0; }
     .sleeping .mouth { width:19px; height:11px; border:3px solid #3c2334; border-radius:50%; margin-top:17px; }
+    .tired-shadow { position:absolute; top:30px; width:27px; height:9px; border-radius:50%; background:rgba(92,61,84,.28); filter:blur(2px); opacity:0; transition:opacity .35s; }
+    .tired-shadow.left { left:41px; } .tired-shadow.right { right:41px; }
+    .tired .tired-shadow { opacity:1; }
+    .tired .eyes { transform:translateY(2px) scaleY(.78); transform-origin:center bottom; }
+    .tired .mouth { width:27px; height:12px; border-top:4px solid #3c2334; border-bottom:0; border-radius:50% 50% 0 0; margin-top:16px; }
     .sleep-zzz { position:absolute; z-index:4; right:4px; top:10px; color:#6d71bd; font-size:1.25rem; font-weight:900; opacity:0; pointer-events:none; }
     .sleeping .sleep-zzz { animation:zzzFloat 2.2s ease-in-out infinite; }
     @keyframes sleepBob { 0%,100% { transform:translateY(2px) rotate(-2deg); } 50% { transform:translateY(8px) rotate(2deg); } }
@@ -357,7 +362,7 @@
             <div id="pet" class="pet" role="button" tabindex="0" aria-label="Acariciar a nuestro cariño">
               <div class="ear left"></div><div class="ear right"></div><div class="pet-body"></div>
               <div class="dirt-speckles" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
-              <div class="face"><div class="anger-brows" aria-hidden="true"><span></span><span></span></div><div class="eyes"><span class="eye"></span><span class="eye"></span></div><span class="blush left"></span><span class="blush right"></span><div class="mouth"></div></div>
+              <div class="face"><div class="anger-brows" aria-hidden="true"><span></span><span></span></div><div class="eyes"><span class="eye"></span><span class="eye"></span></div><span class="tired-shadow left" aria-hidden="true"></span><span class="tired-shadow right" aria-hidden="true"></span><span class="blush left"></span><span class="blush right"></span><div class="mouth"></div></div>
               <div class="sleep-zzz" aria-hidden="true">Zzz</div>
               <div class="bib">♥</div>
               <div id="petReaction" class="reaction" aria-live="polite">💗</div>
@@ -414,7 +419,7 @@
       ['Pasó algo...', 'Que tenés que saber...'],
       ['Algo nació entre nosotros, mor...', 'Y no podía esperar para presentártelo.']
     ];
-    const defaultState = { seenIntro: false, activated: false, step: 0, hunger: 86, clean: 85, fun: 72, love: 0, loveToday: 0, loveDay: '', cookieDay: '', lastTick: Date.now(), lastInteraction: Date.now(), lastTouchDay: '', missedVisit: false, grown: false };
+    const defaultState = { seenIntro: false, activated: false, step: 0, hunger: 86, clean: 85, fun: 72, love: 0, loveToday: 0, loveDay: '', cookieDay: '', lastTick: Date.now(), lastInteraction: Date.now(), lastTouchDay: '', missedVisit: false, grown: false, nightWakeDay: '', nightWakeStartedAt: 0, nightWakeUntil: 0, nightWakeWarnedDay: '' };
     let state = loadState();
     let showGrownScreen = state.grown;
     let gameTimer = null;
@@ -425,10 +430,13 @@
     let bathDone = false;
     let bathStartClean = 0;
     let speechTimer = null;
+    let speechReturnTimer = null;
     let greetingTimer = null;
     let angryTimer = null;
     let reunionTimer = null;
     let idleTimer = null;
+    let nightWakeWarnTimer = null;
+    let nightWakeEndTimer = null;
     const $ = (id) => document.getElementById(id);
     function loadState() {
       let saved = {};
@@ -494,6 +502,45 @@
     }
     function clamp(n, min, max) { return Math.max(min, Math.min(max, n)); }
     function getDayKey() { const now = new Date(); return now.getFullYear() + '-' + now.getMonth() + '-' + now.getDate(); }
+    function getArgentinaDateKey(date = new Date()) {
+      const parts = new Intl.DateTimeFormat('en-CA', { timeZone:'America/Argentina/Buenos_Aires', year:'numeric', month:'2-digit', day:'2-digit' }).formatToParts(date);
+      const values = Object.fromEntries(parts.filter((part) => part.type !== 'literal').map((part) => [part.type, part.value]));
+      return values.year + '-' + values.month + '-' + values.day;
+    }
+    function getNightCycleKey() {
+      const now = new Date();
+      return getArgentinaHour() < 6 ? getArgentinaDateKey(new Date(now.getTime() - 86400000)) : getArgentinaDateKey(now);
+    }
+    function isArgentinaNightWindow() { const hour = getArgentinaHour(); return hour >= 23 || hour < 6; }
+    function isNightWakeActive() { return isArgentinaNightWindow() && state.nightWakeDay === getNightCycleKey() && Date.now() < state.nightWakeUntil; }
+    function isNightWakeTired() { return isNightWakeActive() && Date.now() - state.nightWakeStartedAt >= 180000; }
+    function formatWakeRemaining(milliseconds) { const totalSeconds = Math.max(0, Math.ceil(milliseconds / 1000)); return Math.floor(totalSeconds / 60) + ':' + String(totalSeconds % 60).padStart(2, '0'); }
+    function updateWakeCountdown() { if (isNightWakeActive()) $('sleepLabel').textContent = '🌙 Despierto: ' + formatWakeRemaining(state.nightWakeUntil - Date.now()) + ' restantes'; }
+    function clearNightWakeTimers() { clearTimeout(nightWakeWarnTimer); clearTimeout(nightWakeEndTimer); nightWakeWarnTimer = null; nightWakeEndTimer = null; }
+    function finishNightWake() {
+      if (!state.nightWakeUntil || Date.now() < state.nightWakeUntil) return;
+      clearNightWakeTimers(); state.nightWakeStartedAt = 0; state.nightWakeUntil = 0; save(); render();
+    }
+    function scheduleNightWakeTimers() {
+      if (!isNightWakeActive()) { clearNightWakeTimers(); return; }
+      const now = Date.now();
+      if (state.nightWakeWarnedDay !== state.nightWakeDay && !nightWakeWarnTimer) {
+        nightWakeWarnTimer = setTimeout(() => {
+          nightWakeWarnTimer = null;
+          if (isNightWakeTired()) { state.nightWakeWarnedDay = state.nightWakeDay; save(); render(); }
+        }, Math.max(0, state.nightWakeStartedAt + 180000 - now));
+      }
+      if (!nightWakeEndTimer) nightWakeEndTimer = setTimeout(finishNightWake, Math.max(0, state.nightWakeUntil - now));
+    }
+    function wakeNightPet() {
+      if (!isArgentinaNightWindow() || state.nightWakeDay === getNightCycleKey()) return false;
+      const now = Date.now(); const cycle = getNightCycleKey();
+      state.nightWakeDay = cycle; state.nightWakeStartedAt = now; state.nightWakeUntil = now + 300000; state.nightWakeWarnedDay = '';
+      state.lastInteraction = now; state.lastTouchDay = getDayKey(); state.missedVisit = false; save(); resetIdle();
+      $('needSpeech').classList.remove('show'); clearTimeout(speechTimer); clearTimeout(speechReturnTimer); clearTimeout(greetingTimer); clearTimeout(angryTimer);
+      render(); showPetSpeech('Que paso ma<3', 3200); $('tip').textContent = 'Que paso ma<3'; scheduleNightWakeTimers();
+      return true;
+    }
     function getArgentinaHour() { return Number(new Intl.DateTimeFormat('es-AR', { timeZone:'America/Argentina/Buenos_Aires', hour:'2-digit', hourCycle:'h23' }).format(new Date())); }
     function getTimeTheme() {
       const hour = getArgentinaHour();
@@ -501,7 +548,7 @@
       if (hour >= 17) return 'afternoon';
       return 'day';
     }
-    function isArgentinaNight() { return getTimeTheme() === 'night'; }
+    function isArgentinaNight() { return isArgentinaNightWindow() && !isNightWakeActive(); }
     function applyTimeTheme() {
       const theme = getTimeTheme();
       document.body.classList.remove('time-day','time-afternoon','time-night');
@@ -516,6 +563,7 @@
     function getMood() {
       if (isArgentinaNight()) return 'sleeping';
       if (state.missedVisit) return 'sad';
+      if (isNightWakeActive() && state.hunger < 50 && state.clean < 50) return 'sad';
       const lowestNeed = Math.min(state.hunger, state.clean, state.fun);
       if (lowestNeed <= 10) return 'angry';
       if (lowestNeed <= 35) return 'sad';
@@ -548,9 +596,9 @@
       document.querySelectorAll('[data-action]').forEach((button) => {
         const type = button.dataset.action;
         const isFull = Boolean(full[type]);
-        button.disabled = locked || (type === 'play' && isFull);
+        button.disabled = locked || ((type === 'feed' || type === 'bath') && isFull);
         button.classList.toggle('is-full', isFull);
-        button.setAttribute('aria-disabled', String(locked || (type === 'play' && isFull)));
+        button.setAttribute('aria-disabled', String(locked || ((type === 'feed' || type === 'bath') && isFull)));
         button.querySelector('.action-label').textContent = labels[type];
       });
     }
@@ -559,16 +607,21 @@
       if (ensureDailyLove()) save();
       const mood = getMood();
       const sleeping = mood === 'sleeping';
+      const nightWakeActive = isNightWakeActive();
+      const nightWakeTired = isNightWakeTired();
       applyTimeTheme();
       const pet = $('pet');
       ['mood-happy','mood-sad','mood-angry'].forEach((name) => pet.classList.remove(name));
       pet.classList.add('mood-' + mood);
       pet.classList.toggle('sleeping', sleeping);
+      pet.classList.toggle('tired', nightWakeTired || (nightWakeActive && state.hunger < 50 && state.clean < 50));
       $('moodBadge').textContent = moodLabels[mood];
-      $('sleepLabel').textContent = sleeping ? '🌙 Está durmiendo hasta las 06:00' : '';
-      $('pet').setAttribute('aria-label', sleeping ? 'Nuestro cariño está durmiendo' : 'Acariciar a nuestro cariño');
+      $('sleepLabel').textContent = sleeping ? '🌙 Está durmiendo hasta las 06:00' : nightWakeActive ? '🌙 Despierto: ' + formatWakeRemaining(state.nightWakeUntil - Date.now()) + ' restantes' : '';
+      const canWake = sleeping && state.nightWakeDay !== getNightCycleKey();
+      $('pet').setAttribute('aria-label', sleeping ? (canWake ? 'Despertar a nuestro cariño' : 'Nuestro cariño está durmiendo') : 'Acariciar a nuestro cariño');
       const speech = $('needSpeech');
-      if (state.missedVisit) { speech.textContent = '¿Por qué no me viniste a visitar :('; speech.classList.add('show'); }
+      if (state.missedVisit && !sleeping) { speech.textContent = '¿Por qué no me viniste a visitar :('; speech.classList.add('show'); }
+      else if (nightWakeTired) { speech.textContent = 'Tengo sueñito u.u'; speech.classList.add('show'); }
       else if (!pet.classList.contains('reunion')) speech.classList.remove('show');
       if (sleeping) {
         clearGameTimers();
@@ -580,7 +633,8 @@
       $('loveValue').textContent = Math.round(state.love) + ' / 100'; $('loveFill').style.width = state.love + '%';
       $('daysLabel').textContent = Math.min(state.loveToday, DAILY_LOVE_CAP) + ' / ' + DAILY_LOVE_CAP + ' de amor hoy';
       let notice = '';
-      if (!sleeping && !state.missedVisit) {
+      if (nightWakeTired) notice = 'Me voy a dormir en 2 min y después no me podés despertar 🌙';
+      else if (!sleeping && !state.missedVisit) {
         if (state.hunger < 25) notice = 'Parece que alguien tiene hambre...';
         else if (state.clean < 25) notice = 'Hay que pasar por el bañito 🫧';
         else if (state.fun < 25) notice = 'Está aburridito, ¿jugamos?';
@@ -588,9 +642,11 @@
       $('needNotice').textContent = notice; $('needNotice').classList.toggle('show', Boolean(notice));
       updateNeedClasses();
       updateControls();
+      scheduleNightWakeTimers();
       if (state.grown && showGrownScreen) { $('petScreen').classList.add('hidden'); $('grownScreen').classList.remove('hidden'); }
       else { $('petScreen').classList.remove('hidden'); $('grownScreen').classList.add('hidden'); }
-      if (sleeping) $('tip').textContent = 'Zzz... Nuestro cariño está durmiendo. Vuelve después de las 06:00 🌙';
+      if (sleeping) $('tip').textContent = canWake ? 'Tocame para despertarme 5 minutos 🌙' : 'Zzz... Nuestro cariño está durmiendo. Vuelve después de las 06:00 🌙';
+      else if (nightWakeTired) $('tip').textContent = 'Tengo sueñito u.u';
       else if (state.missedVisit) $('tip').textContent = '';
       else if (state.hunger >= 25 && state.clean >= 25 && state.fun >= 25) $('tip').textContent = 'Hacé clic en él para darle mimitos.';
     }
@@ -693,14 +749,14 @@
       const gift = document.createElement('div'); gift.className='gift-flying'; gift.textContent=emoji; gift.setAttribute('aria-label', label); gift.style.left=startX+'px'; gift.style.top=startY+'px';
       gift.style.setProperty('--gift-dx', (petRect.left + petRect.width / 2 - startX) + 'px'); gift.style.setProperty('--gift-dy', (petRect.top + petRect.height / 2 - startY) + 'px'); document.body.appendChild(gift);
       const giftMessage = emoji === '🌹' ? 'QUE NINDA FLOOOR<3' : emoji === '🍪' ? 'MMM Q YICO MA' : 'SUAVECITO Y COMODO COMO TU ORT, perdon fue papa';
-      setTimeout(() => { gift.remove(); addLove(12, giftMessage, emoji); $('tip').textContent = giftMessage; showGiftFace(emoji); showReaction('💞'); }, 950);
+      setTimeout(() => { gift.remove(); addLove(12, giftMessage, emoji); showGiftFace(emoji); showReaction('💞'); showPetSpeech(giftMessage, 3200); $('tip').textContent = ''; clearTimeout(speechReturnTimer); if (isNightWakeTired()) speechReturnTimer = setTimeout(() => { if (isNightWakeActive()) { render(); $('tip').textContent = 'Tengo sueñito u.u'; } }, 3200); }, 950);
     }
     $('nextBtn').addEventListener('click', () => { activateCariño(); if (state.step < 2) { state.step++; save(); renderIntro(); } else { state.seenIntro = true; save(); showPet(); } });
     $('backToPet').addEventListener('click', () => { showGrownScreen = false; markInteraction(); showPet(); });
     $('closeModal').addEventListener('click', () => { clearGameTimers(); $('modalBackdrop').classList.add('hidden'); $('gameMenu').classList.remove('hidden'); $('gameArea').classList.add('hidden'); $('modalText').textContent='Elegí un minijuego para que no se aburra.'; });
     document.querySelectorAll('[data-mini]').forEach(button => button.addEventListener('click', () => startMiniGame(button.dataset.mini)));
     document.querySelectorAll('[data-action]').forEach(btn => btn.addEventListener('click', () => action(btn.dataset.action)));
-    $('pet').addEventListener('click', () => { if (isArgentinaNight()) { render(); return; } markInteraction(); addLove(3, 'Le diste un mimito. Mirá cómo sonríe 🥹', '💞'); });
+    $('pet').addEventListener('click', () => { if (isArgentinaNight()) { if (wakeNightPet()) return; render(); return; } markInteraction(); addLove(3, 'Le diste un mimito. Mirá cómo sonríe 🥹', '💞'); });
     $('pet').addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('pet').click(); } });
     document.querySelectorAll('[data-action]').forEach(btn => btn.addEventListener('pointerdown', () => { if (!isArgentinaNight() && !state.missedVisit) showReaction(btn.dataset.action === 'feed' ? '🍓' : btn.dataset.action === 'cuddle' ? '🥰' : '✨'); }));
     document.querySelectorAll('[data-mini]').forEach(button => button.addEventListener('pointerdown', () => { if (!isArgentinaNight() && !state.missedVisit) showReaction('✨'); }));
@@ -732,6 +788,7 @@
     function finishBath() { if (bathDone) return; bathDone=true; state.clean=100; save(); $('bathSceneDone').textContent='¡Quedó limpito y lleno de espuma! 🫧'; addLove(8, 'Quedó limpito y con olor a amor 🫧', '🫧'); }
     let scrubbing = false; $('bathSceneSurface').addEventListener('pointerdown', (e) => { scrubbing=true; $('bathSceneSurface').setPointerCapture(e.pointerId); scrubBath(e); }); $('bathSceneSurface').addEventListener('pointermove', (e) => { if(scrubbing) scrubBath(e); }); $('bathSceneSurface').addEventListener('pointerup', () => scrubbing=false); $('bathSceneSurface').addEventListener('pointercancel', () => scrubbing=false);
     $('closeBathScene').addEventListener('click', () => { $('bathScene').classList.add('hidden'); $('room').classList.remove('bathroom-active','is-bathing'); render(); });
+    setInterval(() => { if (isNightWakeActive()) updateWakeCountdown(); }, 1000);
     setInterval(() => { if (!state.grown && state.seenIntro) render(); }, 15000);
     if (state.grown) { $('intro').classList.add('hidden'); render(); } else if (state.seenIntro) showPet(); else renderIntro();
   </script>
